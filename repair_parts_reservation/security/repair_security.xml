@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_repair" model="ir.module.category">
+        <field name="name">Repair Workshop</field>
+        <field name="sequence">25</field>
+    </record>
+
+    <record id="group_repair_user" model="res.groups">
+        <field name="name">Repair User</field>
+        <field name="category_id" ref="module_category_repair"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_repair_manager" model="res.groups">
+        <field name="name">Repair Manager</field>
+        <field name="category_id" ref="module_category_repair"/>
+        <field name="implied_ids" eval="[(4, ref('group_repair_user'))]"/>
+    </record>
+
+    <!-- Portal customers only see their own repair orders. -->
+    <record id="repair_order_portal_rule" model="ir.rule">
+        <field name="name">Repair: portal users see own orders</field>
+        <field name="model_id" ref="model_repair_order"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('partner_id', 'child_of', [user.partner_id.id])]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

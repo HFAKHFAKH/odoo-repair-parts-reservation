@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_repair_order_user,repair.order user,model_repair_order,group_repair_user,1,1,1,0
+access_repair_order_manager,repair.order manager,model_repair_order,group_repair_manager,1,1,1,1
+access_repair_checklist_user,repair.checklist.line user,model_repair_checklist_line,group_repair_user,1,1,1,1
+access_repair_quote_line_user,repair.quote.line user,model_repair_quote_line,group_repair_user,1,1,1,1
+access_repair_reservation_user,repair.parts.reservation user,model_repair_parts_reservation,group_repair_user,1,1,1,0
+access_repair_reservation_manager,repair.parts.reservation manager,model_repair_parts_reservation,group_repair_manager,1,1,1,1
