@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_repair_order_list" model="ir.ui.view">
+        <field name="name">repair.order.list</field>
+        <field name="model">repair.order</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="alert_level in ('late', 'critical')"
+                  decoration-warning="alert_level == 'at_risk'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="serial_number"/>
+                <field name="state"/>
+                <field name="promised_date"/>
+                <field name="alert_level"/>
+                <field name="amount_total"/>
+                <field name="margin_percent" string="Margin %"/>
+                <field name="technician_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_repair_order_kanban" model="ir.ui.view">
+        <field name="name">repair.order.kanban</field>
+        <field name="model">repair.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="promised_date"/>
+                <field name="alert_level"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_card">
+                            <strong><field name="name"/></strong>
+                            <div><field name="partner_id"/></div>
+                            <div>Promised: <field name="promised_date"/></div>
+                            <field name="alert_level" widget="badge"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_repair_order_form" model="ir.ui.view">
+        <field name="name">repair.order.form</field>
+        <field name="model">repair.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start_diagnostic" type="object"
+                            string="Start Diagnostic" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_send_quote" type="object"
+                            string="Send Quote" class="btn-primary"
+                            invisible="state not in ('diagnostic', 'draft')"/>
+                    <button name="action_recalculate_promise" type="object"
+                            string="Recalculate Promised Date"/>
+                    <button name="action_start_repair" type="object"
+                            string="Start Repair" class="btn-primary"
+                            invisible="state not in ('accepted', 'parts_reserved')"/>
+                    <button name="action_done" type="object" string="Done"
+                            invisible="state != 'in_repair'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_serial_history" type="object"
+                                class="oe_stat_button" icon="fa-history"
+                                invisible="not serial_number">
+                            <field name="previous_repair_count" widget="statinfo"
+                                   string="Previous Repairs"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="equipment_id"/>
+                            <field name="serial_number"/>
+                        </group>
+                        <group>
+                            <field name="technician_id"/>
+                            <field name="estimated_hours"/>
+                            <field name="promised_date"/>
+                            <field name="parts_ready_date"/>
+                            <field name="alert_level" widget="badge"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Diagnostic">
+                            <field name="diagnostic_notes"
+                                   placeholder="Fault description, tests performed..."/>
+                            <field name="checklist_line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="checked"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <field name="photo_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Quote">
+                            <field name="quote_line_ids">
+                                <list editable="bottom">
+                                    <field name="kind"/>
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="unit_cost"/>
+                                    <field name="discount_percent"/>
+                                    <field name="subtotal"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount_parts"/>
+                                <field name="amount_labour"/>
+                                <field name="amount_total"/>
+                                <field name="margin_eur"/>
+                                <field name="margin_percent"/>
+                                <field name="low_margin" invisible="not low_margin"/>
+                                <field name="currency_id" invisible="True"/>
+                            </group>
+                        </page>
+                        <page string="Parts Reservations">
+                            <field name="reservation_ids">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="expires_at"/>
+                                    <field name="state"/>
+                                    <button name="action_release" type="object"
+                                            string="Release"
+                                            invisible="state != 'active'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_repair_order_search" model="ir.ui.view">
+        <field name="name">repair.order.search</field>
+        <field name="model">repair.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="serial_number"/>
+                <filter name="late" string="Late / At Risk"
+                        domain="[('alert_level', '!=', 'ok')]"/>
+                <filter name="open" string="Open"
+                        domain="[('state', 'not in', ('done', 'cancelled'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_technician" string="Technician"
+                            context="{'group_by': 'technician_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_repair_order" model="ir.actions.act_window">
+        <field name="name">Repair Orders</field>
+        <field name="res_model">repair.order</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
+    <menuitem id="menu_repair_root" name="Repair Workshop"
+              groups="group_repair_user"/>
+    <menuitem id="menu_repair_orders" name="Repair Orders"
+              parent="menu_repair_root" action="action_repair_order"/>
+</odoo>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_repair_page" name="Repair Quote">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <div class="container mt-4">
+                <h2>Repair <span t-field="repair.name"/></h2>
+                <p>
+                    Serial number:
+                    <span t-field="repair.serial_number"/>
+                </p>
+                <p t-if="repair.promised_date">
+                    Promised date:
+                    <strong t-field="repair.promised_date"/>
+                </p>
+                <p t-else="">
+                    Promised date: to be confirmed once parts are available.
+                </p>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-end">Qty</th>
+                            <th class="text-end">Amount (excl. tax)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="repair.quote_line_ids" t-as="line">
+                            <td><span t-field="line.name"/></td>
+                            <td class="text-end"><span t-field="line.quantity"/></td>
+                            <td class="text-end">
+                                <span t-field="line.subtotal"
+                                      t-options="{'widget': 'monetary',
+                                                  'display_currency': repair.currency_id}"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2"><strong>Total (excl. tax)</strong></td>
+                            <td class="text-end">
+                                <strong t-field="repair.amount_total"
+                                        t-options="{'widget': 'monetary',
+                                                    'display_currency': repair.currency_id}"/>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <form t-if="repair.state == 'quoted'"
+                      t-attf-action="/my/repair/#{repair.id}/accept"
+                      method="post">
+                    <input type="hidden" name="csrf_token"
+                           t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="access_token"
+                           t-att-value="access_token"/>
+                    <p class="text-muted">
+                        Accepting reserves the parts for your repair for a
+                        limited time.
+                    </p>
+                    <button type="submit" class="btn btn-primary">
+                        Accept quote and reserve parts
+                    </button>
+                </form>
+                <p t-if="repair.state in ('accepted', 'parts_reserved', 'in_repair')"
+                   class="alert alert-success">
+                    Quote accepted. Your parts are reserved.
+                </p>
+            </div>
+        </t>
+    </template>
+</odoo>
