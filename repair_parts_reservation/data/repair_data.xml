@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_repair_order" model="ir.sequence">
+        <field name="name">Repair Order</field>
+        <field name="code">repair.order</field>
+        <field name="prefix">REP/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+
+    <!-- Tunables, editable in Settings > Technical > Parameters. -->
+    <record id="param_low_margin_threshold" model="ir.config_parameter">
+        <field name="key">repair_parts_reservation.low_margin_threshold</field>
+        <field name="value">20.0</field>
+    </record>
+    <record id="param_workshop_hours_per_day" model="ir.config_parameter">
+        <field name="key">repair_parts_reservation.workshop_hours_per_day</field>
+        <field name="value">7.0</field>
+    </record>
+    <record id="param_reservation_ttl_hours" model="ir.config_parameter">
+        <field name="key">repair_parts_reservation.reservation_ttl_hours</field>
+        <field name="value">72</field>
+    </record>
+
+    <record id="cron_repair_late_alerts" model="ir.cron">
+        <field name="name">Repair: daily late alerts + reservation expiry</field>
+        <field name="model_id" ref="model_repair_order"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_late_alerts()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>
