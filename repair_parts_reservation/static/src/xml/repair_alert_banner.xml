@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="repair_parts_reservation.AlertBanner">
+        <div t-if="state.lateCount or state.atRiskCount"
+             class="alert alert-warning" role="alert">
+            <strong>Repair alerts:</strong>
+            <span t-esc="state.lateCount"/> late,
+            <span t-esc="state.atRiskCount"/> at risk.
+        </div>
+    </t>
+</templates>
